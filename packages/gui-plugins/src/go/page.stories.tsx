@@ -9,13 +9,6 @@ const hour = 3_600_000
 
 const workspace = { id: "wrk_story", name: "Acme", usageURL: "https://opencode.ai/console/wrk_story/usage" }
 
-const models = ["Kimi K2.5", "GLM-5", "MiniMax M2.5", "Qwen3 Coder"].map((name) => ({
-  id: name.toLowerCase().replaceAll(" ", "-"),
-  providerID: "opencode-go",
-  name,
-  status: "active" as const,
-}))
-
 const subscribed: UsageLimitsInfo = {
   workspace,
   budgets: [],
@@ -27,16 +20,11 @@ const subscribed: UsageLimitsInfo = {
 }
 
 /** A server whose usage limits answer `limits` once synced; `sync` decides how the refresh settles. */
-function server(input: {
-  limits: UsageLimitsInfo | null | undefined
-  sync?: () => Promise<void>
-  models?: boolean
-}): GoServer {
+function server(input: { limits: UsageLimitsInfo | null | undefined; sync?: () => Promise<void> }): GoServer {
   return {
     data: {
       location: {
         usage: { limits: () => input.limits, sync: input.sync ?? (async () => undefined), invalidate: () => undefined },
-        model: { list: () => (input.models === false ? [] : models), sync: async () => undefined },
       },
     },
   }
@@ -76,8 +64,8 @@ export default {
   },
 }
 
-/** Signed out of OpenCode: what Go is, Subscribe, and Sign in. The server lists no Go models yet. */
-export const SignedOut = story(server({ limits: null, models: false }))
+/** Signed out of OpenCode: what Go is, Subscribe, and Sign in. */
+export const SignedOut = story(server({ limits: null }))
 
 /** Signed in to a workspace without Go. */
 export const NotSubscribed = story(server({ limits: { workspace, budgets: [] } }))

@@ -1,4 +1,4 @@
-import type { ModelInfo, UsageLimitsInfo, UsageLimitsMeter } from "@opencode/client/promise"
+import type { UsageLimitsInfo, UsageLimitsMeter } from "@opencode/client/promise"
 import { createMemo, createSignal, For, Match, Show, Switch, type Accessor } from "solid-js"
 import { createKeyed, usePlugin } from "@opencode/plugin/gui"
 import type definition from "./index"
@@ -21,10 +21,6 @@ export type GoServer = {
         sync(): Promise<void>
         invalidate(): void
       }
-      readonly model: {
-        list(): readonly Pick<ModelInfo, "id" | "providerID" | "name" | "status">[] | undefined
-        sync(): Promise<void>
-      }
     }
   }
 }
@@ -42,7 +38,6 @@ export default function GoPage(props: { server: Accessor<GoServer | undefined> }
 
     setFailed(false)
     location.usage.invalidate()
-    void location.model.sync().catch(() => undefined)
     void location.usage.sync().catch(() => {
       if (props.server() === server) setFailed(true)
     })
@@ -64,14 +59,6 @@ export default function GoPage(props: { server: Accessor<GoServer | undefined> }
 
     return "loading"
   })
-
-  const models = createMemo(
-    () =>
-      props
-        .server()
-        ?.data.location.model.list()
-        ?.filter((model) => model.providerID === "opencode-go" && model.status !== "deprecated") ?? [],
-  )
 
   // The workspace's own Go page, once the server says which workspace it is signed in to.
   const workspaceURL = () => {
@@ -161,16 +148,6 @@ export default function GoPage(props: { server: Accessor<GoServer | undefined> }
           </ui.SettingsSection>
         </Match>
       </Switch>
-      <Show when={status() !== "loading" && models().length > 0}>
-        <ui.SettingsSection>
-          <ui.SettingsRow
-            title={ctx.t("models.title")}
-            description={new Intl.ListFormat(ctx.locale.locale(), { type: "conjunction" }).format(
-              models().map((model) => model.name),
-            )}
-          />
-        </ui.SettingsSection>
-      </Show>
     </ui.SettingsLayout>
   )
 }
