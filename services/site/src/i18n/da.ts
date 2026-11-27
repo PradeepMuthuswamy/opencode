@@ -356,7 +356,8 @@ export const dict = {
   "docs.nav.plugins": "Udvidelser",
   "docs.nav.client": "Klient",
   "docs.nav.workspace": "Arbejdsområde",
-  "docs.lockup.sectionDocs": "{{section}}-docs",
+
+  "docs.nav.console": "Console",  "docs.lockup.sectionDocs": "{{section}}-docs",
   "docs.lockup.switchLabel": "{{name}}, skift docs",
   "docs.lockup.home": "{{name}}-forside",
   "docs.lockup.switch": "Skift docs",
